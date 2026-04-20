@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Elite Offset Hunter - Web Version</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #0a0f1e 0%, #0c1222 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .header h1 {
+            font-size: 2em;
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .header p {
+            color: #aaa;
+            margin-top: 10px;
+        }
+        .card {
+            background: rgba(20, 25, 40, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,215,0,0.2);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .card-title {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #ffd700;
+            border-right: 4px solid #ffd700;
+            padding-right: 15px;
+        }
+        .file-input {
+            width: 100%;
+            padding: 12px;
+            background: #1e243b;
+            border: 1px solid #ffd700;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+        .keyword-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .keyword-input {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px;
+            background: #1e243b;
+            border: 1px solid #3a4055;
+            border-radius: 8px;
+            color: white;
+        }
+        .keyword-input:focus {
+            border-color: #ffd700;
+            outline: none;
+        }
+        button {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1em;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: scale(1.02);
+        }
+        .results {
+            margin-top: 20px;
+        }
+        .result-item {
+            background: #1a1f2e;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid #ffd700;
+            font-family: monospace;
+            font-size: 13px;
+            word-break: break-all;
+        }
+        .offset {
+            color: #ffd700;
+            font-weight: bold;
+        }
+        .copy-btn {
+            background: #2a3045;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+        .copy-btn:hover {
+            background: #ffd700;
+            color: black;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .status.loading {
+            background: #2a3045;
+            color: #ffd700;
+        }
+        .status.success {
+            background: #1a3a2a;
+            color: #4caf50;
+        }
+        .status.error {
+            background: #3a1a1a;
+            color: #ff5555;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: #555;
+        }
+        @media (max-width: 768px) {
+            .keyword-input { min-width: 100%; }
+            .result-item { font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🔍 ELITE OFFSET HUNTER</h1>
+        <p>استخراج أوفستات الحماية من ملفات SO | يدعم 5 كلمات بحث</p>
+        <p style="font-size:12px; color:#888;">🧠 يعمل بالكامل داخل المتصفح - آمن وخاص</p>
+    </div>
+
+    <div class="card">
+        <div class="card-title">📁 1. اختر ملف SO</div>
+        <input type="file" id="fileInput" class="file-input" accept=".so">
+    </div>
+
+    <div class="card">
+        <div class="card-title">🔍 2. أدخل كلمات البحث (حتى 5)</div>
+        <div class="keyword-group" id="keywordGroup">
+            <input type="text" class="keyword-input" placeholder="كلمة 1" id="kw1" value="Report">
+            <input type="text" class="keyword-input" placeholder="كلمة 2" id="kw2" value="Cheat">
+            <input type="text" class="keyword-input" placeholder="كلمة 3" id="kw3" value="ban4">
+            <input type="text" class="keyword-input" placeholder="كلمة 4" id="kw4" value="TdmReport">
+            <input type="text" class="keyword-input" placeholder="كلمة 5" id="kw5" value="Monitor">
+        </div>
+        <button id="searchBtn">🚀 استخراج الأوفستات</button>
+    </div>
+
+    <div class="card" id="resultsCard" style="display:none;">
+        <div class="card-title">📋 النتائج</div>
+        <div id="status" class="status"></div>
+        <div id="results" class="results"></div>
+        <button id="copyAllBtn" style="margin-top:15px; width:100%;">📋 نسخ جميع أوامر PATCH_LIB</button>
+    </div>
+
+    <div class="footer">
+        👑 Developer: AHMED NASER | HARLEY LOADER<br>
+        © 2025 - جميع الحقوق محفوظة
+    </div>
+</div>
+
+<script>
+    document.getElementById('searchBtn').addEventListener('click', async () => {
+        const fileInput = document.getElementById('fileInput');
+        const file = fileInput.files[0];
+        if (!file) {
+            alert('❌ الرجاء اختيار ملف SO أولاً');
+            return;
+        }
+
+        // جمع الكلمات
+        const keywords = [];
+        for (let i = 1; i <= 5; i++) {
+            const kw = document.getElementById(`kw${i}`).value.trim();
+            if (kw) keywords.push(kw);
+        }
+        if (keywords.length === 0) {
+            alert('❌ الرجاء إدخال كلمة بحث واحدة على الأقل');
+            return;
+        }
+
+        // إظهار واجهة النتائج
+        document.getElementById('resultsCard').style.display = 'block';
+        const statusDiv = document.getElementById('status');
+        const resultsDiv = document.getElementById('results');
+        statusDiv.className = 'status loading';
+        statusDiv.innerHTML = '⏳ جاري تحليل الملف...';
+        resultsDiv.innerHTML = '';
+
+        // قراءة الملف
+        const arrayBuffer = await file.arrayBuffer();
+        const bytes = new Uint8Array(arrayBuffer);
+        
+        // البحث عن النصوص
+        const allResults = {};
+        let totalOffsets = 0;
+
+        for (const keyword of keywords) {
+            const keywordBytes = new TextEncoder().encode(keyword);
+            const offsets = [];
+            let pos = 0;
+            while (true) {
+                pos = bytes.indexOf(keywordBytes[0], pos);
+                if (pos === -1) break;
+                let match = true;
+                for (let i = 1; i < keywordBytes.length; i++) {
+                    if (bytes[pos + i] !== keywordBytes[i]) {
+                        match = false;
+                        break;
+                    }
+                }
+                if (match) {
+                    // استخراج السياق
+                    const start = Math.max(0, pos - 40);
+                    const end = Math.min(bytes.length, pos + keywordBytes.length + 40);
+                    const context = new TextDecoder('utf-8', { fatal: false }).decode(bytes.slice(start, end));
+                    offsets.push({
+                        offset: pos,
+                        offsetHex: '0x' + pos.toString(16).toUpperCase().padStart(8, '0'),
+                        context: context
+                    });
+                    pos += keywordBytes.length;
+                } else {
+                    pos++;
+                }
+            }
+            if (offsets.length > 0) {
+                allResults[keyword] = offsets;
+                totalOffsets += offsets.length;
+            }
+        }
+
+        if (totalOffsets === 0) {
+            statusDiv.className = 'status error';
+            statusDiv.innerHTML = '⚠️ لم يتم العثور على أي أوفستات للكلمات المدخلة';
+            resultsDiv.innerHTML = '';
+            return;
+        }
+
+        statusDiv.className = 'status success';
+        statusDiv.innerHTML = `✅ تم العثور على ${totalOffsets} أوفست في الملف ${file.name}`;
+
+        // عرض النتائج
+        let html = '';
+        for (const [keyword, offsets] of Object.entries(allResults)) {
+            html += `<div style="margin-top:15px;"><strong style="color:#ffd700;">🔍 ${keyword}</strong> - ${offsets.length} أوفست</div>`;
+            for (const off of offsets.slice(0, 50)) {
+                html += `
+                    <div class="result-item">
+                        <div><span class="offset">${off.offsetHex}</span> - ${escapeHtml(keyword)}</div>
+                        <div style="font-size:11px; color:#888;">📄 ${escapeHtml(off.context.substring(0, 100))}...</div>
+                        <button class="copy-btn" data-offset="${off.offsetHex}" data-lib="${file.name}" data-kw="${keyword}">📋 نسخ PATCH_LIB</button>
+                    </div>
+                `;
+            }
+            if (offsets.length > 50) {
+                html += `<div class="result-item" style="text-align:center; color:#888;">... و ${offsets.length - 50} أوفست إضافية</div>`;
+            }
+        }
+
+        // إضافة أزرار النسخ الكلي
+        let allPatchCommands = '';
+        for (const [keyword, offsets] of Object.entries(allResults)) {
+            for (const off of offsets) {
+                allPatchCommands += `PATCH_LIB("${file.name}", "${off.offsetHex}", "00 00 80 52 C0 03 5F D6");\n`;
+            }
+        }
+        
+        html += `<div style="margin-top:20px; background:#1a1f2e; padding:15px; border-radius:12px;">
+                    <strong>📋 جميع أوامر PATCH_LIB (${totalOffsets} أمر)</strong><br>
+                    <textarea id="allCommandsText" readonly style="width:100%; height:150px; background:#0a0f1e; border:1px solid #ffd700; border-radius:8px; padding:10px; color:#ddd; font-family:monospace; margin-top:10px;">${allPatchCommands}</textarea>
+                    <button id="copyAllCommandsBtn" style="margin-top:10px;">📋 نسخ الكل</button>
+                 </div>`;
+
+        resultsDiv.innerHTML = html;
+
+        // إضافة حدث النسخ للأزرار الفردية
+        document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const offset = btn.dataset.offset;
+                const lib = btn.dataset.lib;
+                const cmd = `PATCH_LIB("${lib}", "${offset}", "00 00 80 52 C0 03 5F D6");`;
+                navigator.clipboard.writeText(cmd);
+                btn.textContent = '✅ تم النسخ';
+                setTimeout(() => { btn.textContent = '📋 نسخ PATCH_LIB'; }, 1500);
+            });
+        });
+
+        // حدث نسخ الكل
+        document.getElementById('copyAllCommandsBtn')?.addEventListener('click', () => {
+            const textarea = document.getElementById('allCommandsText');
+            if (textarea) {
+                navigator.clipboard.writeText(textarea.value);
+                alert('✅ تم نسخ جميع الأوامر');
+            }
+        });
+    });
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+</script>
+</body>
+</html>
